@@ -158,7 +158,7 @@ function initConcierge() {
 
     function money(value) {
         const n = Number(value) || 0;
-        const numberLocale = config.locale === 'ja' ? 'ja-JP' : config.locale === 'en' ? 'en-US' : 'id-ID';
+        const numberLocale = { ja: 'ja-JP', en: 'en-US', th: 'en-US', zh: 'en-US' }[config.locale] || 'id-ID';
         return `${config.currency} ${new Intl.NumberFormat(numberLocale, { maximumFractionDigits: 0 }).format(n)}`;
     }
 

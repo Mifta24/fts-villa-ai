@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class ReservationController extends Controller
 {
-    private const SUPPORTED_LOCALES = ['id', 'en', 'ja'];
+    private const SUPPORTED_LOCALES = ['id', 'en', 'ja', 'th', 'zh'];
 
     private const PHONE_PATTERN = '/^\+?[0-9\s\-().]{6,20}$/';
 
@@ -57,6 +57,28 @@ class ReservationController extends Controller
             'unavailable' => 'この日程では、このヴィラはご利用いただけません。',
             'contact_email' => '有効なメールアドレスを入力してください。',
             'contact_phone' => '有効な電話番号またはWhatsApp番号を入力してください。',
+        ],
+        'th' => [
+            'invalid' => 'โปรดตรวจสอบข้อมูลในช่องนี้',
+            'check_in_past' => 'วันเช็คอินต้องไม่เป็นวันที่ผ่านมาแล้ว',
+            'check_out_after' => 'วันเช็คเอาต์ต้องอยู่หลังวันเช็คอิน',
+            'too_long' => 'เข้าพักได้สูงสุด :max คืน หากต้องการพักนานกว่านี้ โปรดติดต่อทีมงานวิลล่า',
+            'unit_unknown' => 'โปรดเลือกวิลล่า',
+            'capacity' => 'วิลล่านี้รองรับจำนวนแขกดังกล่าวไม่ได้ โปรดเลือกวิลล่าอื่นหรือเพิ่มจำนวนวิลล่า',
+            'unavailable' => 'วิลล่านี้ไม่ว่างในวันที่ดังกล่าว',
+            'contact_email' => 'โปรดกรอกที่อยู่อีเมลที่ถูกต้อง',
+            'contact_phone' => 'โปรดกรอกหมายเลขโทรศัพท์หรือ WhatsApp ที่ถูกต้อง',
+        ],
+        'zh' => [
+            'invalid' => '請檢查此欄位。',
+            'check_in_past' => '入住日期不可早於今天。',
+            'check_out_after' => '退房日期必須晚於入住日期。',
+            'too_long' => '住宿天數上限為 :max 晚。如需長期住宿，請聯繫別墅團隊。',
+            'unit_unknown' => '請選擇別墅房型。',
+            'capacity' => '此別墅無法容納這麼多賓客。請選擇其他別墅，或增加別墅間數。',
+            'unavailable' => '此別墅在該日期無法預訂。',
+            'contact_email' => '請輸入有效的電子郵件地址。',
+            'contact_phone' => '請輸入有效的電話或 WhatsApp 號碼。',
         ],
     ];
 

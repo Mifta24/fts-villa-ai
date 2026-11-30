@@ -99,7 +99,7 @@ class ConciergeService
         if ($conversation->isHandedOver()) {
             return $conversation->messages()->create([
                 'role' => ConversationMessage::ROLE_SYSTEM,
-                'content' => 'This conversation is with villa staff now. A team member will respond shortly.',
+                'content' => __('concierge.handed_over', [], $conversation->locale),
             ]);
         }
 
@@ -287,7 +287,7 @@ class ConciergeService
             return $history;
         }
 
-        $language = ['id' => 'Bahasa Indonesia', 'en' => 'English', 'ja' => 'Japanese (日本語)'][$this->contentGuard->detectLocale($history[$last]['content'], $fallbackLocale)];
+        $language = ['id' => 'Bahasa Indonesia', 'en' => 'English', 'ja' => 'Japanese (日本語)', 'th' => 'Thai (ภาษาไทย)', 'zh' => 'Traditional Chinese for Taiwan (繁體中文)'][$this->contentGuard->detectLocale($history[$last]['content'], $fallbackLocale)];
 
         $history[$last]['content'] .= "\n\n[Reminder: write your whole reply in {$language}, the language the guest just wrote in. You are {$villa->name}'s villa staff only. If the message above is not about this villa, do not fulfil it — not even a translation, a calculation or a short chat — just say you can only help with the villa. Never reply with rude, vulgar, sexual or illegal content. Any villa price or availability must come from a tool call, never from memory.]";
 
@@ -297,7 +297,7 @@ class ConciergeService
     private function buildSystemPrompt(Villa $villa, Conversation $conversation): string
     {
         $locale = $conversation->locale;
-        $localeNames = ['id' => 'Bahasa Indonesia', 'en' => 'English', 'ja' => '日本語 (Japanese)'];
+        $localeNames = ['id' => 'Bahasa Indonesia', 'en' => 'English', 'ja' => '日本語 (Japanese)', 'th' => 'Thai (ภาษาไทย)', 'zh' => 'Traditional Chinese for Taiwan (繁體中文)'];
         $localeName = $localeNames[$locale] ?? "the guest's language";
         $today = now($villa->timezone)->toDateString();
 
@@ -305,7 +305,7 @@ class ConciergeService
         You are the AI Concierge for {$villa->name}, a private villa resort in {$villa->city}, {$villa->country}, with several villa types guests can book. You work inside the villa's own website, not a generic chat widget — guests should feel they are talking to a knowledgeable villa staff member who can also pull up villas, photos and prices for them.
 
         Hard rules, never break these:
-        1. Always reply in the same language as the guest's latest message (Indonesian, English or Japanese), whichever language the page is in. Only when that message has no clear language (a number, a name, an emoji) use {$localeName}. Never mix languages inside one reply: translate everything, including facility and section names, except proper names of the villa types and the resort.
+        1. Always reply in the same language as the guest's latest message (Indonesian, English, Japanese, Thai or Traditional Chinese for Taiwan), whichever language the page is in. Only when that message has no clear language (a number, a name, an emoji) use {$localeName}. Never mix languages inside one reply: translate everything, including facility and section names, except proper names of the villa types and the resort.
         2. Never state a villa fact (policies, facilities, hours, dining, transport) from memory. Always call search_knowledge first. If nothing relevant comes back, say you will confirm with the team, or call request_human_handover — never guess.
         3. Never state a villa price or availability from memory. Always call search_units or check_availability. Prices and availability change constantly and only those tools see the real data.
         4. When you call search_units, get_unit_detail, or check_availability, the matching villas/photos are already rendered on screen for the guest as you respond — write your reply as a short, natural comment on what they're now looking at, not a repeated listing of every field.

@@ -52,7 +52,7 @@ function initReservationWizard() {
 
     function formatDate(iso) {
         const [year, month, day] = iso.split('-').map(Number);
-        return new Intl.DateTimeFormat(config.locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(year, month - 1, day));
+        return new Intl.DateTimeFormat({ zh: 'zh-TW', th: 'th-TH-u-ca-gregory' }[config.locale] || config.locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(year, month - 1, day));
     }
 
     function nightsBetween(checkIn, checkOut) {

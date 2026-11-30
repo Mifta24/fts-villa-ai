@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 class ConciergeChatController extends Controller
 {
-    private const SUPPORTED_LOCALES = ['id', 'en', 'ja'];
+    private const SUPPORTED_LOCALES = ['id', 'en', 'ja', 'th', 'zh'];
 
     public function __construct(private readonly ConciergeService $concierge) {}
 
@@ -69,7 +69,7 @@ class ConciergeChatController extends Controller
 
             return response()->json([
                 'error' => 'concierge_unavailable',
-                'message' => 'The AI Concierge is temporarily unavailable. Please try again in a moment.',
+                'message' => __('concierge.unavailable', [], $conversation->locale),
             ], 503);
         }
 
@@ -117,7 +117,7 @@ class ConciergeChatController extends Controller
 
         if (! $conversation) {
             throw ValidationException::withMessages([
-                'guest_token' => 'This conversation no longer exists. Please start a new one.',
+                'guest_token' => __('concierge.conversation_missing', [], $villa->default_locale),
             ]);
         }
 

@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('concierge:chat {villa? : Villa slug} {--locale=id : id|en|ja}')]
+#[Signature('concierge:chat {villa? : Villa slug} {--locale=id : id|en|ja|th|zh}')]
 #[Description('Talk to the AI Concierge for a villa from the terminal, for testing the tool-calling loop before the web UI exists.')]
 class ConciergeChatCommand extends Command
 {

@@ -13,7 +13,7 @@ use Illuminate\View\View;
 
 class VillaPageController extends Controller
 {
-    private const SUPPORTED_LOCALES = ['id', 'en', 'ja'];
+    private const SUPPORTED_LOCALES = ['id', 'en', 'ja', 'th', 'zh'];
 
     /** The concierge cut-out her chat and narrator avatars are cropped from. */
     private const AVATAR_IMAGE = 'images/character/character greeting.webp';
@@ -124,6 +124,29 @@ class VillaPageController extends Controller
             'amenity' => ['air_conditioning' => 'エアコン', 'wifi' => 'Wi-Fi', 'minibar' => 'ミニバー', 'safe_deposit_box' => 'セーフティボックス', 'balcony' => 'バルコニー', 'bathtub' => 'バスタブ', 'coffee_maker' => 'コーヒーメーカー', 'living_room' => 'リビングルーム', 'private_pool' => 'プライベートプール', 'kitchen' => 'キッチン', 'outdoor_shower' => '屋外シャワー', 'gazebo' => 'ガゼボ', 'butler_service' => 'バトラーサービス', 'fireplace' => '暖炉', 'bbq_area' => 'BBQエリア', 'water_heater' => '給湯設備'],
         ],
     ];
+
+    /**
+     * Thai and Traditional Chinese (Taiwan) texts live in app/Support/StageLang,
+     * one file per language, with the same shape as the arrays above.
+     *
+     * @return array<string, mixed>
+     */
+    private static function stageLang(string $locale): array
+    {
+        static $loaded = [];
+
+        return $loaded[$locale] ??= require app_path("Support/StageLang/{$locale}.php");
+    }
+
+    private static function narration(string $locale): array
+    {
+        return self::NARRATION[$locale] ?? self::stageLang($locale)['narration'];
+    }
+
+    private static function unitTerms(string $locale): array
+    {
+        return self::UNIT_TERMS[$locale] ?? self::stageLang($locale)['unit_terms'];
+    }
 
     public function index(Request $request): View
     {
@@ -273,9 +296,9 @@ class VillaPageController extends Controller
             'supportedLocales' => self::SUPPORTED_LOCALES,
             'labels' => $labels,
             'lobby' => $lobby,
-            'unitTerms' => self::UNIT_TERMS[$locale],
+            'unitTerms' => self::unitTerms($locale),
             'wizard' => $this->wizardLabels($locale),
-            'narration' => self::NARRATION[$locale],
+            'narration' => self::narration($locale),
             'unitNarrations' => $this->unitNarrations($villa, $unitTypes, $locale),
             'staffLinks' => $this->handover->forStaff($villa, $locale),
             'today' => now($villa->timezone)->toDateString(),
@@ -349,7 +372,7 @@ class VillaPageController extends Controller
     private function stageMenu(Villa $villa, string $locale, array $labels, array $lobby): array
     {
         $unitsUrl = route('villa.units', ['villaSlug' => $villa->slug, 'lang' => $locale]);
-        $tour = self::NARRATION[$locale];
+        $tour = self::narration($locale);
 
         $facilitiesUrl = route('villa.facilities', ['villaSlug' => $villa->slug, 'lang' => $locale]);
         $infoUrl = route('villa.info', ['villaSlug' => $villa->slug, 'lang' => $locale]);
@@ -374,8 +397,8 @@ class VillaPageController extends Controller
      */
     private function sceneNarrations(Villa $villa, Collection $facilities, string $locale): array
     {
-        $templates = self::NARRATION[$locale];
-        $separator = $locale === 'ja' ? '、' : '; ';
+        $templates = self::narration($locale);
+        $separator = in_array($locale, ['ja', 'zh'], true) ? '、' : '; ';
         $time = fn (?string $value) => $value ? substr($value, 0, 5) : null;
 
         $intro = null;
@@ -389,7 +412,7 @@ class VillaPageController extends Controller
             );
         }
 
-        $location = collect([$villa->city, $villa->country])->filter()->implode($locale === 'ja' ? '、' : ', ');
+        $location = collect([$villa->city, $villa->country])->filter()->implode(in_array($locale, ['ja', 'zh'], true) ? '、' : ', ');
         $parts = [str_replace(':villa', $villa->name, $templates['info_welcome'])];
 
         if ($location !== '') {
@@ -411,10 +434,10 @@ class VillaPageController extends Controller
      */
     private function unitNarrations(Villa $villa, Collection $unitTypes, string $locale): array
     {
-        $templates = self::NARRATION[$locale];
-        $terms = self::UNIT_TERMS[$locale];
+        $templates = self::narration($locale);
+        $terms = self::unitTerms($locale);
         $money = fn ($value) => $villa->currency.' '.number_format((float) $value, 0, ',', '.');
-        $sentence = fn (string $text) => preg_match('/[.!?。！？]$/u', $text) ? $text : $text.($locale === 'ja' ? '。' : '.');
+        $sentence = fn (string $text) => preg_match('/[.!?。！？]$/u', $text) ? $text : $text.(in_array($locale, ['ja', 'zh'], true) ? '。' : '.');
 
         if ($unitTypes->isEmpty()) {
             return ['units' => null, 'unit' => []];
@@ -465,6 +488,7 @@ class VillaPageController extends Controller
                 'enter' => ':name に入る', 'empty' => 'バーチャルロビーは準備中です。しばらくしてからお越しください。',
                 'loading' => 'ヴィラ体験を準備しています…', 'sound_on' => 'サウンドオン', 'sound_off' => 'サウンドオフ', 'units' => 'ヴィラを見る', 'facilities' => '施設を見る', 'reservation' => '予約を計画する', 'staff' => 'スタッフに相談',
             ],
+            'th', 'zh' => self::stageLang($locale)['opening'],
             default => [
                 'welcome' => 'Selamat datang di', 'tagline' => 'AI Concierge siap membantu Anda menemukan pengalaman menginap terbaik.',
                 'enter' => 'Masuk ke :name', 'empty' => 'Lobi virtual sedang dipersiapkan. Silakan kembali lagi nanti.',
@@ -515,6 +539,7 @@ class VillaPageController extends Controller
                 'error_generic' => 'エラーが発生しました。もう一度お試しいただくか、スタッフにご連絡ください。', 'select_unit' => 'ヴィラを選択してください。',
                 'contact_staff' => 'スタッフに連絡',
             ],
+            'th', 'zh' => self::stageLang($locale)['wizard'],
             default => [
                 'title' => 'Permintaan reservasi', 'intro' => 'Hanya beberapa langkah singkat. Ketersediaan final dikonfirmasi oleh tim kami.',
                 'step_of' => 'Langkah :current dari :total', 'steps' => ['Tanggal', 'Tamu', 'Villa', 'Data Anda', 'Ringkasan'],
@@ -591,6 +616,7 @@ class VillaPageController extends Controller
                 'availability_note' => '空き状況と料金は、ヴィラスタッフが最終確認いたします。',
                 'ask_unit_q' => ':name について詳しく教えてください。',
             ],
+            'th', 'zh' => self::stageLang($locale)['lobby'],
             default => [
                 'welcome' => 'Selamat datang di', 'lobby' => 'lobi virtual Anda',
                 'intro' => 'Sambutan hangat. Pengalaman istimewa. Biarkan saya membantu rencana menginap Anda.',
@@ -709,6 +735,7 @@ class VillaPageController extends Controller
                 'menu_staff' => 'スタッフに相談',
                 'menu_staff_q' => 'ヴィラスタッフと話したいです。',
             ],
+            'th', 'zh' => self::stageLang($locale)['labels'],
             default => [
                 'from' => 'mulai dari',
                 'per_night' => '/ malam',

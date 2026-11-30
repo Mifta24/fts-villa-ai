@@ -32,12 +32,30 @@
                         class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
                 </div>
                 <div>
+                    <label class="block text-sm font-medium text-stone-700">Name (Thai)</label>
+                    <input type="text" name="translations[th][name]" value="{{ old('translations.th.name', $unitType->translations['th']['name'] ?? '') }}"
+                        class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-stone-700">Name (Chinese, Taiwan)</label>
+                    <input type="text" name="translations[zh][name]" value="{{ old('translations.zh.name', $unitType->translations['zh']['name'] ?? '') }}"
+                        class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+                </div>
+                <div>
                     <label class="block text-sm font-medium text-stone-700">Description (English)</label>
                     <textarea name="translations[en][description]" rows="2" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">{{ old('translations.en.description', $unitType->translations['en']['description'] ?? '') }}</textarea>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-stone-700">Description (Japanese)</label>
                     <textarea name="translations[ja][description]" rows="2" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">{{ old('translations.ja.description', $unitType->translations['ja']['description'] ?? '') }}</textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-stone-700">Description (Thai)</label>
+                    <textarea name="translations[th][description]" rows="2" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">{{ old('translations.th.description', $unitType->translations['th']['description'] ?? '') }}</textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-stone-700">Description (Chinese, Taiwan)</label>
+                    <textarea name="translations[zh][description]" rows="2" class="mt-1 w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">{{ old('translations.zh.description', $unitType->translations['zh']['description'] ?? '') }}</textarea>
                 </div>
             </div>
         </section>
