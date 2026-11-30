@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\KnowledgeItemController;
 use App\Http\Controllers\Admin\UnitTypeController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\ConciergeChatController;
+use App\Http\Controllers\ConciergeSpeechController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\VillaPageController;
 use Illuminate\Support\Facades\Route;
@@ -55,5 +56,6 @@ Route::prefix('{villaSlug}')->group(function () {
         Route::post('start', [ConciergeChatController::class, 'start'])->middleware('throttle:concierge-start')->name('start');
         Route::post('message', [ConciergeChatController::class, 'message'])->middleware('throttle:concierge-message')->name('message');
         Route::get('history', [ConciergeChatController::class, 'history'])->middleware('throttle:concierge-history')->name('history');
+        Route::post('speech', [ConciergeSpeechController::class, 'speak'])->middleware('throttle:concierge-speech')->name('speech');
     });
 });
