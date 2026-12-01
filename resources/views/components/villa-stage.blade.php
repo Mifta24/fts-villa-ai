@@ -11,7 +11,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="stage-page antialiased" style="--concierge-image: url('{{ $backdrop['avatarImage'] }}'); --stage-focus: {{ $backdrop['focus'] }}; --stage-focus-mobile: {{ $backdrop['focusMobile'] }}; --concierge-zoom: {{ $backdrop['avatarZoom'] }}; --concierge-focus: {{ $backdrop['avatarFocus'] }}">
-    <main class="stage" data-lobby data-scene="{{ $scene }}" data-page="{{ $scene === 'lobby' ? 'home' : $scene }}">
+    <main class="stage" data-ai-motion="avatar" data-ai-character=".chat-launcher .chat-host-avatar, .chat-log-header .chat-host-avatar" data-ai-watch-speaking=".chat-voice.is-speaking" data-lobby data-scene="{{ $scene }}" data-page="{{ $scene === 'lobby' ? 'home' : $scene }}">
         <div class="stage-loader" data-stage-loader role="status"><span class="villa-monogram" aria-hidden="true">{{ mb_substr($villa->name, 0, 1) }}</span><p>{{ $lobby['loading'] }}</p></div>
         <img src="{{ $backdrop['image'] }}" alt="" class="stage-image" fetchpriority="high">
         <div class="stage-shade"></div>

@@ -1,3 +1,4 @@
+import { aiState } from './ai-state';
 import { canSpeakLocale, speak as sayAloud, stop as stopVoice, unlock as unlockVoice } from './voice';
 import { interpret as interpretNav, decisiveAction, earlyDelay, perform as performNav } from './voice-nav';
 
@@ -604,6 +605,7 @@ function initConcierge() {
         window.villaSound?.play('sent');
         scrollToBottom();
         setBusy(true);
+        const endThinking = aiState.track('thinking');
 
         try {
             const data = await api(config.messageUrl, { guest_token: guestToken, message: text, ...uiContext() });
@@ -627,6 +629,7 @@ function initConcierge() {
             messagesEl.appendChild(errorCard(text, err));
             endCall({ quiet: true });
         } finally {
+            endThinking();
             setBusy(false);
             scrollToBottom();
         }
