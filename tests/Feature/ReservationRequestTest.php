@@ -250,5 +250,12 @@ class ReservationRequestTest extends TestCase
 
         $this->assertSame([0, 0, 0], UnitInventory::where('unit_type_id', $this->deluxe->id)->orderBy('stay_date')->pluck('booked_units')->all());
         $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+
+        $this->actingAs($user)
+            ->patch(route('admin.bookings.status', $booking), ['status' => Booking::STATUS_CONFIRMED])
+            ->assertSessionHasErrors('status');
+
+        $this->assertSame(Booking::STATUS_CANCELLED, $booking->fresh()->status);
+        $this->assertSame([0, 0, 0], UnitInventory::where('unit_type_id', $this->deluxe->id)->orderBy('stay_date')->pluck('booked_units')->all());
     }
 }

@@ -8,6 +8,7 @@ use App\Models\Booking;
 use App\Services\Reservation\ReservationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class BookingController extends Controller
@@ -42,6 +43,11 @@ class BookingController extends Controller
         $data = $request->validate([
             'status' => ['required', 'in:'.implode(',', [Booking::STATUS_CONFIRMED, Booking::STATUS_CANCELLED])],
         ]);
+
+        // The units were given back on cancel; reopening would hold nothing and let them be sold twice.
+        if ($booking->status === Booking::STATUS_CANCELLED && $data['status'] !== Booking::STATUS_CANCELLED) {
+            throw ValidationException::withMessages(['status' => 'A cancelled booking cannot be reopened. Create a new request to check availability again.']);
+        }
 
         if ($data['status'] === Booking::STATUS_CANCELLED && $booking->status !== Booking::STATUS_CANCELLED) {
             $this->reservations->releaseInventory($booking);
